@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 18 | The Winter Arena</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#e9f3ec;--muted:#92aaa2;--gold:#eac48d;--panel:#111e20;--line:#2b4140;--red:#e78a86;--green:#9cdbbc}
+body{margin:0;background:#0b1518;color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#183c3d 0%,transparent 60%);z-index:-1}
+button,select,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#172a2c;border-radius:9px;padding:10px 15px;font-weight:650;transition:.16s}button:hover:not(:disabled){background:#284241;border-color:#7ab3a4;transform:translateY(-1px)}button:disabled{opacity:.4;cursor:default}.primary{background:var(--gold);color:#17211e;border-color:var(--gold)}.primary:hover:not(:disabled){background:#ffe0a9;color:#17211e}.shell{max-width:1320px;margin:auto;padding:28px 24px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}.kicker{color:var(--gold);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}h1{font:clamp(34px,5vw,68px)/.99 Georgia,serif;margin:9px 0 8px;letter-spacing:-.045em;color:#fff7e7}.subtitle{color:var(--muted);margin:0}.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap}.light{width:9px;height:9px;border-radius:50%;background:#80938c}.live .light{background:#96edb6;box-shadow:0 0 13px #96edb6;animation:pulse 1.7s infinite}@keyframes pulse{50%{opacity:.4}}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(265px,1fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;gap:10px;border-bottom:1px solid var(--line)}h2,h3,p{margin:0}h2{font-size:15px;letter-spacing:.03em}small,.muted{color:var(--muted)}.arena{height:290px;overflow:hidden;position:relative;isolation:isolate;background:#163337;background-image:radial-gradient(ellipse at 40% 43%,#d0e9df 0%,#7aafa6 3%,transparent 45%),radial-gradient(ellipse at 75% 70%,#487a77 0%,transparent 50%),linear-gradient(150deg,#224e50,#0e272a)}
+.arena:before{content:"";position:absolute;inset:-40px;opacity:.28;background:repeating-radial-gradient(ellipse at 40% 45%,transparent 0 20px,#e2f3e5 21px 22px,transparent 23px 42px);transform:rotate(-19deg)}
+.arena:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0b1d21aa,transparent 30%,transparent 70%,#0b1d2155)}
+.zone{position:absolute;display:flex;align-items:center;gap:7px;color:#f3f4de;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;z-index:2;text-shadow:0 2px 7px #000}.zone b{font-size:19px;line-height:1}.zone:nth-of-type(1){left:8%;top:19%}.zone:nth-of-type(2){right:10%;top:20%}.zone:nth-of-type(3){left:12%;bottom:18%}.zone:nth-of-type(4){right:8%;bottom:20%}.zone:nth-of-type(5){left:45%;top:45%}.marker{position:absolute;width:10px;height:10px;border:2px solid #e4ffe9;border-radius:50%;background:#56c6a1;box-shadow:0 0 9px #60e2b7;z-index:1;transform:translate(-50%,-50%);transition:left 1s,top 1s,opacity .3s}.marker.out{opacity:0}.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}.snow i{position:absolute;background:#fff;border-radius:50%;opacity:.6;animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(35px,310px)}}
+.mapfoot{display:flex;justify-content:space-between;gap:12px;background:#142526;padding:13px 17px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:15px 18px;border-top:1px solid var(--line)}select{padding:9px 12px;color:var(--ink);background:#172a2c;border:1px solid var(--line);border-radius:9px}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}.stat{background:#101e20;padding:14px 18px}.stat strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-.04em}.stat span{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.11em}.stat:nth-child(2) strong{color:var(--red)}.stat:nth-child(1) strong{color:var(--green)}
+.feed{height:355px;overflow:auto;padding:12px;scrollbar-color:#48625f #111e20}.event{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:11px 8px;border-bottom:1px solid #263737;animation:appear .35s ease}.event:first-child{background:#203334;border:1px solid #3d5652;border-radius:10px}.event:last-child{border-bottom:none}.event .icon{height:36px;display:grid;place-items:center;background:#192b2d;border-radius:9px;font-size:18px}.event p{font-size:14px;line-height:1.4}.event small{font-size:10px;letter-spacing:.08em;text-transform:uppercase}.event.elim p{color:#ffc3b5}.empty{padding:30px 12px;text-align:center;color:var(--muted)}@keyframes appear{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}.roster{margin-top:16px}.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px;padding:15px}.person{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #293d3d;border-radius:10px;min-width:0;background:#142526}.avatar{display:grid;place-items:center;flex:none;width:33px;height:33px;font-size:11px;font-weight:800;border-radius:50%;color:#e9f5eb;background:hsl(var(--h),28%,29%);border:1px solid hsl(var(--h),30%,44%)}.person b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person small{font-size:10px;color:var(--green)}.person.out{opacity:.48}.person.out small{color:var(--red)}.person.win{border-color:var(--gold);background:#423c2c}.person.win small{color:var(--gold)}
+.winner{display:none;border:1px solid #c99d64;background:radial-gradient(ellipse at 50% 0%,#755d35,#272a22);border-radius:16px;text-align:center;padding:25px;margin:0 0 16px;animation:appear .5s}.winner.show{display:block}.winner h2{font:clamp(32px,6vw,65px)/1.15 Georgia,serif;color:#ffe2ac;margin:5px}.winner p{color:#e1cfae}.winner .trophy{font-size:44px}.summary{margin:12px auto;color:#fff4d6;font-size:13px}.confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.confetti i{position:absolute;top:-20px;width:8px;height:12px;animation:confetti 2.5s linear forwards}@keyframes confetti{to{transform:translate(var(--dx),105vh) rotate(720deg)}}dialog{background:#132224;color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:92vw;width:460px;padding:24px}dialog::backdrop{background:#000b}textarea{width:100%;height:240px;resize:vertical;background:#0d1719;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;margin:14px 0;line-height:1.4}.dialogbuttons{display:flex;gap:8px;justify-content:flex-end}.safety{font-size:12px;color:#809b93;text-align:center;margin-top:20px}.error{color:var(--red);font-size:12px}
+@media(max-width:760px){.shell{padding:20px 12px}header{align-items:flex-start}.grid{grid-template-columns:1fr}.feed{height:300px}.arena{height:240px}.cast{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.person{padding:8px}.stat{padding:11px}.stat strong{font-size:26px}.bar{padding:13px}.controls{padding:12px}.zone{font-size:8px}.status{font-size:11px}.mapfoot{font-size:11px}.subtitle{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.snow,.confetti{display:none}}
+
+.districts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:15px}.district{background:#142526;border:1px solid #2b4140;padding:10px;border-radius:12px;min-width:0}.district-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}.district .person{margin-top:5px;padding:8px;background:#111e20}.district .person b{font-size:13px}.district .person small{font-size:11px}.district.fav{border-color:#a48450}.district.fav .district-head{color:#f3d9a3}.event.rescue p{color:#a7e8ce}.event.maker p{color:#f4d8a1}.makerbadge{color:#f5dcad;font-weight:700}
+@media(max-width:850px){.districts{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.districts{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:7px}.district{padding:7px}.district-head{letter-spacing:.02em;font-size:9px}.district .person{padding:6px;gap:6px}.district .person b{font-size:11px}.district .avatar{width:26px;height:26px;font-size:10px}}
+
+:root{--ink:#f2eee5;--muted:#b2a7a5;--gold:#e5bc7b;--panel:#1b181b;--line:#463238;--red:#fa9b87;--green:#a4d8c6}body{background:#100f12}body:before{background:radial-gradient(ellipse at 50% 0%,#4c252e 0%,transparent 65%)}.panel,.stat,.mapfoot,.district,.person,.district .person{background:#1b181b}.bar,.controls,.statrow,.mapfoot{border-color:var(--line)}.statrow{background:var(--line)}.arena{background-color:#2d2b2c;background-image:radial-gradient(ellipse at 40% 43%,#c4c6c5 0%,#727a77 3%,transparent 45%),radial-gradient(ellipse at 75% 70%,#65615e 0%,transparent 50%),linear-gradient(150deg,#343a3a,#161a1c)}.event:first-child{background:#31272a;border-color:#604249}.event.elim:first-child{background:#48252a;border-color:#a75052}.event .icon{background:#30282b}.event{border-color:#3d2c31}.event.choice p{color:#f4d197}.decision{border:1px solid #d5a567;background:linear-gradient(125deg,#43282b,#251d24);border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 0 35px #c28a4c22;animation:appear .35s ease}.decision[hidden]{display:none}.decision h2{font:clamp(23px,3vw,34px)/1.15 Georgia,serif;color:#fff4db;margin:8px 0}.decision p{color:#ddc8bd;margin-bottom:12px}.decision #options{display:flex;flex-wrap:wrap;gap:8px}.decision button{background:#eee0bc;color:#27201c;border-color:#ecd0a0;flex:1;min-width:145px}.decision button:hover{background:#fff4dc;color:#27201c}.decision button small{display:block;color:#624e3d;font-weight:500;line-height:1.35}.marker.shield{box-shadow:0 0 0 4px #e6bf78aa,0 0 14px #f4c778}.winner{background:radial-gradient(ellipse at 50% 0%,#725130,#2a1c20)}
+.decision #options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.decision button{min-width:0;text-align:left;min-height:86px}.decision button small{margin-top:5px}@media(max-width:850px){.decision #options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.decision button{padding:9px;font-size:12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><div class="kicker">Mackenzie's advent calendar · Day 18</div><h1>The Winter Arena</h1><p class="subtitle">24 contestants. 12 districts. Only one district can survive.</p></div><div class="status" id="status"><span class="light"></span><span id="statusText">Not started</span></div></header>
+<section class="winner" id="winner" aria-live="polite"><div class="trophy">🏆</div><div class="kicker">Victors of the arena</div><h2 id="winnerName"></h2><p id="winnerDesc"></p><div class="summary" id="summary"></div><button class="primary" id="again">Run another game</button></section>
+<section id="decision" class="decision" hidden><div class="kicker" id="decisionNumber">Arena decision</div><h2 id="decisionTitle"></h2><p id="decisionText"></p><div id="options"></div></section>
+<div class="grid">
+<section class="panel">
+<div class="bar"><h2>Winter arena</h2><small id="phase">Waiting for contestants</small></div>
+<div class="arena" id="arena"><div class="zone"><b>🌲</b> Pine forest</div><div class="zone"><b>⛸️</b> Frozen lake</div><div class="zone"><b>🏚️</b> Abandoned village</div><div class="zone"><b>🏔️</b> Snowy summit</div><div class="zone"><b>📦</b> Supply camp</div><div class="snow" id="snow"></div><div id="markers"></div></div>
+<div class="mapfoot"><span>🐩 Game maker: Simba</span><span id="weather">❄️ Light snowfall</span></div>
+<div class="statrow"><div class="stat"><strong id="alive">24</strong><span>Remaining</span></div><div class="stat"><strong id="eliminated">0</strong><span>Eliminated</span></div><div class="stat"><strong id="day">0</strong><span>Day</span></div></div>
+<div class="controls"><button class="primary" id="start">Start games</button><button id="step" disabled>Next event</button><select id="speed" aria-label="Playback speed"><option value="3000">0.5× speed</option><option value="1600" selected>1× speed</option><option value="800">2× speed</option><option value="350">4× speed</option></select><button id="sound" aria-pressed="false">🔇 Sound</button><button id="reset">Reset</button><button id="mode" aria-pressed="true">Choices on</button></div>
+</section>
+<section class="panel"><div class="bar"><h2>Live arena feed</h2><small id="eventCount">0 events</small></div><div class="feed" id="feed" role="log" aria-live="off"><div class="empty">The contestants are waiting for the gates to open.</div></div></section>
+</div>
+<section class="panel roster"><div class="bar"><h2>Districts <small id="castCount"></small></h2><small>12 districts</small></div><div class="districts" id="cast"></div></section>
+<p class="safety">A randomly generated, fictional Christmas survival simulation.</p>
+</main>
+
+<div class="confetti" id="confetti"></div>
+<script>
+const $=id=>document.getElementById(id);
+const districts=[['JustJohn','Pleasant'],['Beanz','Yuppiman'],['Mackenzie','Stephan'],['Saber','Alissa'],['Arnold','Gyser'],['Hanyle','Kiny'],['Neverdark','Blankie'],['Mouse','Dutsel'],['Waro','Stanch'],['Flamer','InProper'],['Bacon','Gibrial Ender'],['Voided','Peanut']];
+const names=districts.flat();
+let people=[],alliances=[],events=[],round=0,ticks=0,started=false,running=false,finished=false,timer=null,sound=false,audio=null,cycle=0,rescues=0,teamwork=0,simbaEvents=0,interactive=true,pending=null,resumeAfter=false,decisions=0,finalChoice=false; 
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const survivors=()=>people.filter(p=>p.alive);
+const pair=()=>{const a=survivors(),p=pick(a);return [p,pick(a.filter(x=>x!==p))]};
+function weighted(a,fn){let sum=a.reduce((s,p)=>s+fn(p),0),r=Math.random()*sum;for(const p of a){r-=fn(p);if(r<=0)return p}return a[a.length-1]}
+function duel(){const a=survivors();const p=weighted(a,p=>{const base=p.district===3?(a.length>12?0:a.length>7?.08:.32):p.district===2?(a.length>16?0:a.length>10?.12:.48):1;return base*(p.shield>0?.16:1)*(p.strain>0?2.3:1)/(p.momentum>0?1.5:1)});const opponents=a.filter(x=>x!==p);const strangers=opponents.filter(x=>x.district!==p.district);const q=weighted(strangers.length?strangers:opponents,x=>(x.district===3?3.5:x.district===2?2.8:1)*(x.momentum>0?2.5:1));return [p,q]}
+const rescueLines=[
+(a,b)=>a+' grabs '+b+' and pulls them away from a collapsing cliff. Both escape.',
+(a,b)=>a+' gives their last ration to '+b+'. They agree to keep going together.',
+(a,b)=>a+' discovers '+b+' surrounded by rivals and rushes in to get them to safety.',
+(a,b)=>a+' draws the attention of a rival alliance so '+b+' can escape. They reunite after dark.',
+(a,b)=>a+' refuses to leave '+b+' behind when the evacuation siren sounds.',
+(a,b)=>a+' stays awake all night keeping watch while '+b+' recovers.',
+(a,b)=>a+' risks returning to the abandoned village to find '+b+'. Against the odds, both make it back.'
+];
+const simbaLines=['Simba triggers a violent blizzard across the northern woods. Visibility drops to almost nothing.','Simba announces that the central supply station will reopen. Every remaining district is interested.','Simba closes the eastern sector. A siren echoes through the arena.','Simba releases a dense fog over the abandoned village. Nobody can see what is approaching.','Simba announces a final arena contraction. There will be nowhere left to hide.','Simba sends a supply drop into disputed territory. All alliances are suddenly on edge.'];
+const initials=n=>n.split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase();
+const solo=[
+n=>n+' finds an abandoned pack containing food and medical supplies.',
+n=>n+' hears footsteps in the dark and remains completely motionless.',
+n=>n+' spends the night alone, struggling to stay warm.',
+n=>n+' discovers a freshwater stream hidden beneath the ice.',
+n=>n+' narrowly escapes as part of the frozen lake gives way.',
+n=>n+' finds evidence that someone has been following them.',
+n=>n+' watches the arena lights and counts the remaining districts.',
+n=>n+' returns to their camp to find all of their supplies missing.',
+n=>n+' hears the sound of an approaching confrontation and retreats into the forest.',
+n=>n+' uncovers a temporary shelter just before the storm arrives.',
+n=>n+' discovers a discarded radio that still plays the arena announcements.',
+n=>n+' is spotted by a rival district but manages to disappear into the trees.',
+n=>n+' receives an anonymous supply package from a sponsor.',
+n=>n+' spends hours searching the abandoned village for food.',
+n=>n+' survives the night despite being exhausted and hungry.',
+n=>n+' watches a distant alliance break apart.'];
+const duo=[
+(a,b)=>a+' and '+b+' agree to share food and take turns keeping watch.',
+(a,b)=>a+' and '+b+' encounter each other at the supply station. Neither trusts the other.',
+(a,b)=>a+' catches '+b+' searching through their abandoned camp.',
+(a,b)=>a+' and '+b+' narrowly escape an arena-wide storm.',
+(a,b)=>a+' offers '+b+' supplies in exchange for information about the remaining districts.',
+(a,b)=>a+' confronts '+b+' over missing food. Both withdraw before the situation escalates.',
+(a,b)=>a+' and '+b+' discover a deserted shelter and agree to a temporary truce.',
+(a,b)=>a+' spots '+b+' near the frozen lake. A tense standoff follows.',
+(a,b)=>a+' and '+b+' hear the warning siren and flee the closing sector.'];
+const knockouts=[
+(a,b)=>a+' and '+b+' clash over the central supplies. When the signal sounds, '+a+' has been eliminated.',
+(a,b)=>a+' is ambushed by '+b+' in the abandoned village and is eliminated from the arena.',
+(a,b)=>a+' tries to escape a confrontation with '+b+', but is cornered. '+b+' survives.',
+(a,b)=>a+' is caught in the closing sector while '+b+' reaches safety. The elimination signal sounds.',
+(a,b)=>a+' challenges '+b+' over the last cache of supplies. Only '+b+' walks away.',
+(a,b)=>a+' and '+b+' fight for control of the shelter. '+a+' is eliminated.',
+(a,b)=>a+' is unable to continue after a brutal encounter with '+b+'.',
+(a,b)=>a+' is overtaken by the storm. '+b+' reaches shelter just in time.',
+(a,b)=>a+' loses sight of '+b+' in the fog. Moments later, the elimination signal sounds for '+a+'.',
+(a,b)=>a+' is betrayed during a confrontation with '+b+' and is eliminated.',
+(a,b)=>a+' runs out of supplies and is forced to surrender. '+b+' remains in the arena.',
+(a,b)=>a+' makes a desperate last stand against '+b+'. '+b+' emerges victorious.',
+(a,b)=>a+' is overwhelmed in a late-night raid by '+b+'. The arena falls silent.',
+(a,b)=>a+' and '+b+' meet in the narrowing safe zone. A tense battle ends with '+a+' eliminated.'];
+const betrayals=[
+(a,b)=>a+' abandons '+b+' during an arena emergency. Their alliance is over.',
+(a,b)=>a+' disappears in the night with the supplies they promised to share with '+b+'.',
+(a,b)=>a+' secretly agrees to a truce with a rival district, leaving '+b+' isolated.',
+(a,b)=>a+' refuses to help '+b+' after the warning siren. Trust between them is gone.'];
+const weathers=['❄️ Light snowfall','🌨️ Heavy snow','🌙 Clear winter night','🌬️ Icy winds','✨ Northern lights','☁️ Cloudy skies'];
+function beep(type){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;const notes=type==='win'?[523,659,784,1047]:type==='elim'?[260,190]:[480];notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,now+i*.12);g.gain.exponentialRampToValueAtTime(.07,now+i*.12+.015);g.gain.exponentialRampToValueAtTime(.0001,now+i*.12+.14);o.start(now+i*.12);o.stop(now+i*.12+.15)});}catch(e){}}
+function init(){clearTimeout(timer);running=started=finished=false;round=ticks=cycle=rescues=teamwork=simbaEvents=decisions=0;finalChoice=false;pending=null;resumeAfter=false;$('decision').hidden=true;events=[];alliances=[];people=names.map((name,i)=>({name,district:Math.floor(i/2)+1,alive:true,rank:0,hue:(i*137)%360,knockouts:0,shield:0,momentum:0,strain:0,x:7+Math.random()*86,y:12+Math.random()*76}));$('winner').classList.remove('show');$('confetti').replaceChildren();$('feed').innerHTML='<div class="empty">The contestants are waiting for the gates to open.</div>';$('markers').replaceChildren();people.forEach((p,i)=>{const m=document.createElement('div');m.className='marker';m.title=p.name;m.id='m'+i;$('markers').append(m)});$('phase').textContent='Waiting for contestants';$('weather').textContent=weathers[0];render()}
+function render(){const a=survivors();$('alive').textContent=a.length;$('eliminated').textContent=people.length-a.length;$('day').textContent=round;$('castCount').textContent='('+people.length+')';$('eventCount').textContent=events.length+' events';$('status').classList.toggle('live',running);$('statusText').textContent=finished?'Game complete':running?'Live':started?'Paused':'Not started';$('start').textContent=finished?'Play again':running?'Pause':started?'Resume':'Start games';$('step').disabled=!started||finished||!!pending;$('start').disabled=!!pending;$('mode').textContent=interactive?'Choices on':'Spectator mode';$('mode').setAttribute('aria-pressed',interactive);$('mode').disabled=!!pending;$('cast').replaceChildren();districts.forEach((_,i)=>{const box=document.createElement('div');box.className='district'+([1,2].includes(i)?' fav':'');const head=document.createElement('div');head.className='district-head';head.textContent='District '+(i+1);const count=document.createElement('span');count.textContent=people.filter(p=>p.district===i+1&&p.alive).length+'/2';head.append(count);box.append(head);people.filter(p=>p.district===i+1).forEach(p=>{const el=document.createElement('div');el.className='person'+(p.alive?'':' out')+(finished&&p.alive?' win':'');const av=document.createElement('span');av.className='avatar';av.style.setProperty('--h',p.hue);av.textContent=initials(p.name);const info=document.createElement('div');info.style.minWidth='0';const b=document.createElement('b');b.textContent=p.name;const s=document.createElement('small');s.textContent=finished&&p.alive?'Winner':p.alive?(p.shield>0?'Protected':p.strain>0?'Exhausted':p.momentum>0?'Ready':alliances.some(q=>q.includes(p))?'In an alliance':'Still in'):'#'+p.rank+' · Out';info.append(b,s);el.append(av,info);box.append(el)});$('cast').append(box)});people.forEach((p,i)=>{const m=$('m'+i);m.style.left=p.x+'%';m.style.top=p.y+'%';m.classList.toggle('out',!p.alive);m.classList.toggle('shield',p.alive&&p.shield>0)})}
+function log(type,msg){events.push({type,msg});if(events.length===1)$('feed').replaceChildren();const el=document.createElement('article');el.className='event '+type;const icon=document.createElement('div');icon.className='icon';icon.textContent={start:'⚑',solo:'🧭',duo:'⚔️',alliance:'🤝',betray:'👀',elim:'⚠️',win:'🏆',night:'🌙',rescue:'🫶',maker:'🐩',choice:'✦'}[type]||'❄️';const info=document.createElement('div');const meta=document.createElement('small');meta.textContent='Day '+round+' · '+({elim:'Elimination',duo:'Encounter',solo:'Arena update',start:'Opening',alliance:'Alliance',betray:'Betrayal',win:'Winner',night:'Nightfall',rescue:'District 3 rescue',maker:'Simba · Game maker',choice:'Your decision'}[type]);const p=document.createElement('p');p.textContent=msg;info.append(meta,p);el.append(icon,info);$('feed').prepend(el);$('feed').scrollTop=0;beep(type)}
+function out(p,w){p.rank=survivors().length;p.alive=false;if(w)w.knockouts++;alliances=alliances.filter(q=>!q.includes(p))}
+function victoryReady(){const a=survivors();return a.length===1||(a.length===2&&a[0].district===a[1].district)}
+function finish(){running=false;finished=true;pending=null;$('decision').hidden=true;clearTimeout(timer);const victors=survivors(),w=victors[0],pairWin=victors.length===2,label=victors.map(x=>x.name).join(' & ');$('phase').textContent='The arena is closed';log('win','Simba declares '+label+' '+(pairWin?'joint victors':'the victor')+'! District '+w.district+' has won.');$('winnerName').textContent=label;$('winnerDesc').textContent=pairWin?'Two victors. One district.':'Sole survivor';$('summary').textContent=people.length+' contestants · '+round+' days · '+victors.reduce((n,x)=>n+x.knockouts,0)+' eliminations credited · District '+w.district+' · '+decisions+' decisions';$('winner').classList.add('show');for(let i=0;i<55;i++){let c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=pick(['#eac48d','#a2dfbf','#d96c71','#f7f3dd']);c.style.setProperty('--dx',(Math.random()*240-120)+'px');c.style.animationDelay=Math.random()*.7+'s';$('confetti').append(c)}setTimeout(()=>$('confetti').replaceChildren(),3500);render()}
+function advance(){if(finished||pending)return;if(!started){started=true;round=1;log('start','The opening siren sounds. All 24 contestants rush into the arena as the first supply scramble begins. Simba announces that two contestants may win together if they are from the same district.');$('phase').textContent='Day 1 · Opening';render();return}ticks++;cycle++;survivors().forEach(p=>{p.shield=Math.max(0,p.shield-1);p.momentum=Math.max(0,p.momentum-1);p.strain=Math.max(0,p.strain-1)});if(interactive&&survivors().length===2&&!finalChoice){finalChoice=true;askDecision(true);return}if(interactive&&ticks%4===2&&survivors().length>2){askDecision();return}if(ticks%7===0){round++;$('weather').textContent=pick(weathers);log('night','The arena sounds its nightly signal. '+survivors().length+' contestants remain. A new day begins.');$('phase').textContent='Day '+round+' · Morning';render();return}
+const a=survivors(),d3=a.filter(p=>p.district===3),d2=a.filter(p=>p.district===2);
+if(d3.length===2&&rescues<7&&(rescues===0||ticks===4||(ticks%5===0&&Math.random()<.85))){const x=d3[rescues%2===0?1:0],y=d3.find(p=>p!==x);log('rescue',rescueLines[rescues%rescueLines.length](x.name,y.name));rescues++;cycle=0;render();return}
+if(d2.length===2&&teamwork<4&&ticks%6===0){log('alliance',pick(['Beanz and Yuppiman seize control of a contested supply cache.','Beanz and Yuppiman work together to outsmart the other districts.','Yuppiman covers for Beanz while he sneaks into the supply camp.','Beanz and Yuppiman hold their position as the rival districts retreat.']));teamwork++;render();return}
+if(ticks%9===0){log('maker',simbaLines[simbaEvents++%simbaLines.length]);render();return}
+let [p,q]=pair();p.x=7+Math.random()*86;p.y=12+Math.random()*76;if(q){q.x=7+Math.random()*86;q.y=12+Math.random()*76}const r=Math.random();const eliminate=cycle>=3||r<.29||a.length===2;
+if(eliminate){cycle=0;[p,q]=duel();log('elim',pick(knockouts)(p.name,q.name));out(p,q);$('phase').textContent='Day '+round+' · Confrontation';if(victoryReady()){finish();return}}
+else if(r<.44){const existing=alliances.filter(x=>x.every(y=>y.alive)&&!x.every(y=>y.district===3));if(existing.length&&Math.random()<.5){const [x,y]=pick(existing);log('betray',pick(betrayals)(x.name,y.name));alliances=alliances.filter(z=>!(z.includes(x)&&z.includes(y)))}else if(!alliances.some(x=>x.includes(p)&&x.includes(q))){alliances.push([p,q]);log('alliance',p.name+' and '+q.name+' form an alliance. They agree to keep each other safe.')}else{log('duo',pick(duo)(p.name,q.name))}}
+else if(r<.7){log('duo',pick(duo)(p.name,q.name))}
+else{log('solo',pick(solo)(p.name))}
+$('phase').textContent='Day '+round+' · '+(ticks%7>=5?'Evening':'Arena events');render()}
+function askDecision(isFinal=false){
+ const a=survivors(),d3=a.filter(p=>p.district===3),groups=[...new Set(a.map(p=>p.district))];resumeAfter=running;running=false;clearTimeout(timer);
+ const randomDistrict=pick(groups);const target=d3.length?d3:a.filter(p=>p.district===randomDistrict);
+ // A surviving district always has at least one member.
+ const t=target.length?target:[pick(a)], lead=t[0], mate=t[1]||t[0], rival=pick(a.filter(p=>p.district!==lead.district)), rt=a.filter(p=>p.district===rival.district), third=pick(a.filter(p=>p!==lead&&p!==rival))||rival;
+ const district='District '+lead.district, tn=t.map(x=>x.name).join(' & '), rn='District '+rival.district;
+ const supply=(xs,n=10)=>xs.forEach(x=>{x.shield=Math.max(x.shield,n);x.strain=0});
+ const ready=(xs,n=10)=>xs.forEach(x=>x.momentum=Math.max(x.momentum,n));
+ const tired=(xs,n=8)=>xs.forEach(x=>{x.strain=Math.max(x.strain,n);x.shield=0});
+ const move=(xs,x,y)=>xs.forEach((v,i)=>{v.x=x+i*3;v.y=y+i*3});
+ const bond=(x,y)=>{if(x!==y&&!alliances.some(z=>z.includes(x)&&z.includes(y)))alliances.push([x,y])};
+ const split=(x,y)=>alliances=alliances.filter(z=>!(z.includes(x)&&z.includes(y)));
+ const op=(label,detail,act)=>({label,detail,act});
+ const grant=(label,xs,msg,n=10)=>op(label,'Improves survival odds',()=>{supply(xs,n);return msg});
+ const boost=(label,xs,msg)=>op(label,'Better chances in confrontations',()=>{ready(xs,12);return msg});
+ const random=()=>pick(a);
+ const abstain=()=>op('Do nothing','No intervention',()=> 'Mackenzie leaves the outcome to the arena.');
+ const gamble=(label,xs,msg)=>op(label,'High risk, high reward',()=>{if(Math.random()<.65){supply(xs,14);ready(xs,14);return msg+' The gamble pays off.'}tired(xs,9);return msg+' It goes wrong and leaves them exhausted.'});
+ const event=(title,prompt,...options)=>({title,prompt,options});
+ const choices=[
+ event('The opening scramble',tn+' must decide what to do as the supply station opens.',
+  grant('Run into the forest',t,tn+' retreats into the forest and avoids the opening chaos.',7),
+  gamble('Rush for the supplies',t,tn+' makes a dash for the contested supplies.'),
+  boost('Stay together',t,tn+' sticks together and prepares for the next encounter.'),
+  grant('Help '+rival.name,rt,rival.name+' escapes the opening scramble with your help.')),
+ event('A sponsor package','Simba has authorised exactly one supply package. Where should it go?',
+  grant('Send it to '+district,t,'A sponsor package reaches '+tn+'.',12),
+  grant('Help '+rival.name,rt,rn+' receives emergency supplies.'),
+  op('Give it to a random contestant','Let Simba choose',()=>{const x=random();supply([x],12);return 'Simba sends the package to '+x.name+'.'}),
+  abstain()),
+ event('An unexpected encounter',lead.name+' runs into '+rival.name+' near the frozen lake.',
+  op('Offer an alliance','Both gain temporary protection',()=>{bond(lead,rival);supply([lead,rival]);return lead.name+' and '+rival.name+' agree to cooperate.'}),
+  grant('Retreat quietly',t,tn+' escapes before the confrontation escalates.'),
+  gamble('Challenge them',t,lead.name+' challenges '+rival.name+' for the supplies.'),
+  grant('Let '+rival.name+' take the supplies',rt,rival.name+' accepts the supplies and leaves.')),
+ event('The approaching blizzard','The northern sector is about to be hit by a storm. Pick a plan for '+tn+'.',
+  op('Shelter in the village','Protected for 10 events',()=>{supply(t);move(t,17,75);return tn+' takes shelter in the abandoned village.'}),
+  op('Find a cave','Protected and ready',()=>{supply(t,7);ready(t,8);move(t,72,76);return tn+' finds a cave beneath the summit.'}),
+  gamble('Cross the frozen lake',t,tn+' attempts to cross the frozen lake before the storm.'),
+  grant('Warn a rival district',rt,rn+' escapes the worst of the storm.')),
+ event('One medical kit','There is only enough medicine for one group.',
+  grant('Give it to '+lead.name,[lead],lead.name+' receives medical supplies.',16),
+  ...(mate!==lead?[grant('Give it to '+mate.name,[mate],mate.name+' receives medical supplies.',16)]:[grant('Help '+third.name,[third],third.name+' receives medical supplies.',16)]),
+  grant('Split it between '+district,t,tn+' shares the limited medicine.',8),
+  grant('Help '+rival.name,[rival],rival.name+' receives the medical kit.',16)),
+ event('A suspicious supply drop','A supply crate has appeared in disputed territory. What should happen next?',
+  gamble('Investigate the crate',t,tn+' investigates the mysterious crate.'),
+  grant('Stay hidden',t,tn+' stays hidden while the other contestants approach.'),
+  op('Share the opportunity','Form a truce and gain a small boost',()=>{bond(lead,rival);ready([lead,rival],8);return lead.name+' and '+rival.name+' decide to investigate together.'}),
+  abstain()),
+ event('The night watch',tn+' needs to decide how to survive the night.',
+  grant('Let '+lead.name+' rest',[lead],lead.name+' gets a much-needed rest.',13),
+  ...(mate!==lead?[grant('Let '+mate.name+' rest',[mate],mate.name+' gets some uninterrupted sleep.',13)]:[grant('Help '+third.name+' rest',[third],third.name+' rests safely.',13)]),
+  boost('Keep watch together',t,tn+' spends the night keeping watch together.'),
+  gamble('Travel during the night',t,tn+' chooses to move through the darkness.')),
+ event('A deal with '+rn,rival.name+' proposes a temporary alliance. Do you trust them?',
+  op('Accept the deal','Create an alliance and supply both sides',()=>{bond(lead,rival);supply([lead,rival]);return lead.name+' accepts '+rival.name+'’s offer.'}),
+  grant('Decline and stay together',t,tn+' rejects the deal and stays together.'),
+  op('Share food but stay independent','Both receive a small boost',()=>{supply(t,5);supply(rt,5);return 'Both districts share food without forming an alliance.'}),
+  op('Break off negotiations','Remove this alliance if it exists',()=>{split(lead,rival);ready(t,7);return lead.name+' refuses to trust '+rival.name+'.'})),
+ event('Emergency broadcast','Simba closes another sector. A warning can be sent to a single group.',
+  grant('Warn '+district,t,tn+' reaches shelter before the siren.',12),
+  grant('Warn '+rn,rt,rn+' receives the warning in time.',12),
+  op('Broadcast to everyone','Everyone receives brief protection',()=>{supply(a,4);return 'A warning echoes across the arena. Everyone gets a head start.'}),
+  op('Let Simba decide','Random contestant receives protection',()=>{const x=random();supply([x],12);return 'Simba warns '+x.name+'.'})),
+ event('The last rations',tn+' has found a small stash of food.',
+  grant('Split the food',t,tn+' shares the remaining food.',10),
+  grant('Give it to '+lead.name,[lead],lead.name+' takes the last ration.',16),
+  ...(mate!==lead?[grant('Give it to '+mate.name,[mate],mate.name+' takes the last ration.',16)]:[grant('Give it to '+third.name,[third],third.name+' receives the last ration.',16)]),
+  op('Trade with '+rival.name,'Gain momentum but lose protection',()=>{ready(t,14);t.forEach(x=>x.shield=0);return tn+' trades the food for useful information.'})),
+ event('A rival camp nearby','A rival camp has been spotted. Choose how '+district+' responds.',
+  grant('Avoid the camp',t,tn+' avoids the confrontation.',9),
+  gamble('Take the chance',t,tn+' takes a risky chance near the rival camp.'),
+  op('Propose a truce','Form a temporary alliance',()=>{bond(lead,rival);supply([lead,rival],8);return lead.name+' and '+rival.name+' agree to a truce.'}),
+  grant('Send a warning to '+rn,rt,rn+' leaves before the confrontation.')),
+ event('The arena is shrinking','Simba has announced that several zones are closing. Where should '+tn+' go?',
+  op('Abandoned village','Protection; move to the village',()=>{supply(t,8);move(t,15,76);return tn+' reaches the abandoned village.'}),
+  op('The snowy summit','Momentum; move to high ground',()=>{ready(t,11);move(t,80,74);return tn+' reaches the summit.'}),
+  op('Pine forest','Protection; move to the forest',()=>{supply(t,8);move(t,17,20);return tn+' disappears into the forest.'}),
+  gamble('Central supply camp',t,tn+' takes a risk at the supply camp.')),
+ event('A promise to stay together',tn+' has the chance to prepare for the next showdown.',
+  boost('Train together',t,tn+' prepares for the next encounter together.'),
+  grant('Find a safe place',t,tn+' finds a quiet place to recover.',13),
+  op('Recruit '+rival.name,'Form an alliance with the rival',()=>{bond(lead,rival);ready([lead,rival],10);return rival.name+' joins '+lead.name+' for now.'}),
+  grant('Give another contestant supplies',[third],third.name+' is given supplies for the next encounter.')),
+ event('A mysterious signal','A strange signal comes from a ruined tower. Simba refuses to explain.',
+  gamble('Investigate',t,tn+' searches the ruined tower.'),
+  grant('Ignore it',t,tn+' refuses to risk a visit to the tower.'),
+  op('Ask '+rival.name+' to cooperate','Create an alliance and gain momentum',()=>{bond(lead,rival);ready([lead,rival],10);return lead.name+' and '+rival.name+' investigate together.'}),
+  abstain()),
+ event('The surprise feast','Simba announces a feast at the central station for the remaining contestants.',
+  gamble('Go to the feast',t,tn+' attempts to claim food at the feast.'),
+  grant('Stay away',t,tn+' stays safe outside the supply zone.'),
+  grant('Sponsor '+rival.name,rt,rival.name+' receives supplies instead.'),
+  op('Share a sponsor package','Brief protection for both districts',()=>{supply([...t,...rt],6);return district+' and '+rn+' share a package.'})),
+ event('The final supplies','The arena is running out of resources. Choose what to prioritise.',
+  grant('Safety',t,tn+' secures a sheltered position.',15),
+  boost('Preparation',t,tn+' prepares for the approaching showdown.'),
+  gamble('Go all in',t,tn+' risks everything for the final supplies.'),
+  op('Make the odds fairer','Give every remaining contestant protection',()=>{supply(a,5);return 'All remaining contestants receive a small care package.'})),
+ event('A loyalty test','Simba offers a deal that could split an alliance.',
+  boost('Stay loyal to '+district,t,tn+' refuses to abandon their district.'),
+  op('Strengthen the truce','Both sides receive protection',()=>{bond(lead,rival);supply([lead,rival],10);return lead.name+' and '+rival.name+' strengthen their truce.'}),
+  op('End the truce','Remove the alliance and focus on your district',()=>{split(lead,rival);ready(t,10);return district+' chooses to stand alone.'}),
+  abstain()),
+ event('The final storm','A sudden storm is moving through the remaining safe zones.',
+  grant('Find shelter',t,tn+' finds a sheltered position before the storm.',13),
+  boost('Keep moving',t,tn+' pushes forward through the storm.'),
+  gamble('Risk the crossing',t,tn+' attempts a dangerous crossing.'),
+  grant('Send help to '+rival.name,rt,rival.name+' receives emergency assistance.'))
+ ];
+ const final=event('The final confrontation','Only '+a.map(x=>x.name).join(' and ')+' remain. One last decision before the arena decides the victor.',
+  grant('Support '+a[0].name,[a[0]],a[0].name+' receives one final sponsor package.',18),
+  grant('Support '+a[1].name,[a[1]],a[1].name+' receives one final sponsor package.',18),
+  op('Remove temporary boosts','Clear all temporary advantages',()=>{a.forEach(x=>{x.shield=x.strain=x.momentum=0});return 'Simba removes temporary advantages for the final confrontation.'}),
+  abstain());
+ const c=isFinal?final:choices[decisions%choices.length];decisions++;pending=c;$('decisionNumber').textContent='Decision '+decisions;$('decisionTitle').textContent=c.title;$('decisionText').textContent=c.prompt;$('options').replaceChildren();c.options.forEach(o=>{const b=document.createElement('button');b.textContent=o.label;const d=document.createElement('small');d.textContent=o.detail;b.append(d);b.onclick=()=>choose(o);$('options').append(b)});$('decision').hidden=false;$('phase').textContent='Awaiting your decision';render();$('decision').scrollIntoView?.({behavior:'smooth',block:'nearest'});
+}
+function choose(o){if(!pending)return;log('choice',o.act());pending=null;$('decision').hidden=true;running=resumeAfter;resumeAfter=false;$('phase').textContent='Day '+round+' · Arena events';render();schedule()}
+function schedule(){clearTimeout(timer);if(running&&!finished&&!pending)timer=setTimeout(()=>{advance();schedule()},Number($('speed').value))}
+function play(){if(pending)return;if(finished)init();if(running){running=false;clearTimeout(timer)}else{running=true;if(!started)advance();schedule()}render()}
+$('start').onclick=play;$('step').onclick=()=>{running=false;clearTimeout(timer);advance();render()};$('speed').onchange=schedule;$('reset').onclick=init;$('mode').onclick=()=>{interactive=!interactive;render()};$('again').onclick=()=>{init();play()};$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 Sound':'🔇 Sound';$('sound').setAttribute('aria-pressed',sound);beep('solo')};
+for(let i=0;i<42;i++){const f=document.createElement('i');f.style.left=Math.random()*100+'%';f.style.width=f.style.height=(1+Math.random()*2.8)+'px';f.style.animationDuration=(4+Math.random()*6)+'s';f.style.animationDelay=-Math.random()*9+'s';$('snow').append(f)}
+init();
+</script>
+</body>
+</html>
